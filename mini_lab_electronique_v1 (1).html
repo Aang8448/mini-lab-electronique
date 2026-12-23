@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini Lab Électronique</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial;background:#eef2f7;color:#172033}
+header{background:#173b67;color:white;padding:16px 18px;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:22px} header p{margin:5px 0 0;opacity:.85}
+.app{display:grid;grid-template-columns:230px 1fr 250px;min-height:calc(100vh - 82px);gap:12px;padding:12px}
+.panel,.work{background:white;border-radius:14px;box-shadow:0 2px 10px #0001}
+.panel{padding:12px}.panel h2{font-size:16px;margin:4px 0 10px}
+.part{display:block;width:100%;margin:7px 0;padding:10px;border:1px solid #ccd5e2;border-radius:10px;background:#f8fafc;text-align:left;cursor:pointer}
+.part:hover{background:#e8f1ff}.part small{display:block;color:#667085}
+.work{position:relative;overflow:auto;min-height:680px}
+.toolbar{padding:10px;border-bottom:1px solid #ddd;display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:9px 12px;cursor:pointer;background:#173b67;color:#fff}
+button.secondary{background:#e8edf5;color:#172033}.board{position:relative;margin:25px auto;width:760px;height:560px;background:#f7dca8;border:3px solid #c79d62;border-radius:12px}
+.rail{position:absolute;height:8px;left:25px;right:25px;border-radius:5px}.red{background:#d94848}.blue{background:#3769c8}
+.rail.r1{top:18px}.rail.r2{top:36px}.rail.r3{bottom:36px}.rail.r4{bottom:18px}
+.holes{position:absolute;left:35px;right:35px;top:70px;bottom:70px;display:grid;grid-template-columns:repeat(30,14px);grid-auto-rows:14px;gap:4px 10px;justify-content:center;align-content:space-between}
+.hole{width:7px;height:7px;background:#777;border-radius:50%;margin:4px}
+.uno{position:absolute;left:235px;top:185px;width:300px;height:180px;background:#1769aa;border-radius:12px;color:#fff;border:3px solid #0d4773;padding:18px}
+.uno b{font-size:25px}.pins{display:flex;flex-wrap:wrap;gap:5px;margin-top:22px}.pin{background:#fff;color:#172033;padding:4px 7px;border-radius:5px;font-size:11px;cursor:pointer}
+.comp{position:absolute;z-index:2;padding:8px 10px;border-radius:8px;background:#fff;border:2px solid #333;cursor:grab;box-shadow:0 3px 8px #0002}
+.led{left:60px;top:210px;border-color:#e23b3b}.res{left:80px;top:290px}.sensor{right:45px;top:105px;border-color:#2467c5}.buzzer{right:65px;bottom:95px}.servo{left:50px;bottom:85px}.wire{position:absolute;height:4px;background:#e33;transform-origin:left center;z-index:1;pointer-events:none}
+.info{font-size:13px;line-height:1.45;color:#475467}.status{padding:10px;border-radius:10px;background:#f4f7fb;margin-top:10px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.panel{order:2}.work{order:1}.board{transform:scale(.75);transform-origin:top left;margin-left:10px;width:760px}.app{overflow:hidden}}
+</style>
+</head>
+<body>
+<header><h1>🔧 Mini Lab Électronique</h1><p>Construis ton premier montage virtuel — version 1</p></header>
+<div class="app">
+<aside class="panel">
+<h2>Composants</h2>
+<button class="part" data-add="LED">🔴 LED <small>4 pattes / prototype</small></button>
+<button class="part" data-add="RES">〰️ Résistance <small>220 Ω</small></button>
+<button class="part" data-add="HC">📡 HC-SR04 <small>Ultrasons</small></button>
+<button class="part" data-add="SERVO">⚙️ Servo SG90</button>
+<button class="part" data-add="BUZZ">🔊 Buzzer</button>
+<button class="part" data-add="BUTTON">🔘 Bouton</button>
+<button class="part" data-add="POT">🎛️ Potentiomètre 10K</button>
+<button class="part" data-add="LCD">📟 LCD 1602</button>
+<button class="part" data-add="RC522">📶 RC522 RFID</button>
+<p class="info">Clique sur un composant pour l'ajouter. Tu peux ensuite le déplacer dans le laboratoire.</p>
+</aside>
+
+<main class="work">
+<div class="toolbar">
+<button id="reset">↺ Réinitialiser</button>
+<button id="clear">🧹 Vider</button>
+<button class="secondary" id="help">❓ Comment jouer ?</button>
+</div>
+<div class="board" id="board">
+<div class="rail red r1"></div><div class="rail blue r2"></div><div class="rail red r3"></div><div class="rail blue r4"></div>
+<div class="holes" id="holes"></div>
+<div class="uno">
+<b>ARDUINO UNO</b><div style="opacity:.85">Laboratoire virtuel</div>
+<div class="pins" id="pins"></div>
+</div>
+<div class="comp led" draggable="true">🔴 LED <span class="miniPin">A</span></div>
+<div class="comp res" draggable="true">〰️ 220 Ω</div>
+<div class="comp sensor" draggable="true">📡 HC-SR04<br><small>VCC · TRIG · ECHO · GND</small></div>
+<div class="comp buzzer" draggable="true">🔊 Buzzer</div>
+<div class="comp servo" draggable="true">⚙️ SG90</div>
+</div>
+</main>
+
+<aside class="panel">
+<h2>🧠 Assistant</h2>
+<div class="info">Objectif de départ :</div>
+<div class="status" id="status"><b>Défi 1</b><br>Allume une LED avec l'Arduino Uno.<br><br>Indice : une LED ne doit pas être branchée directement sur une sortie. Une résistance limite le courant.</div>
+<h2 style="margin-top:16px">Broches</h2>
+<div id="pinInfo" class="info">Clique une broche de l'Uno pour la sélectionner.</div>
+</aside>
+</div>
+
+<script>
+const board=document.getElementById('board'), holes=document.getElementById('holes');
+for(let i=0;i<150;i++){let d=document.createElement('div');d.className='hole';holes.appendChild(d)}
+const pinNames=['D2','D3','D4','D5','D6','D7','D8','D9','D10','D11','D12','D13','GND','5V','A0','A1','A2','A3','A4','A5'];
+const pins=document.getElementById('pins');
+pinNames.forEach(p=>{let b=document.createElement('button');b.className='pin';b.textContent=p;b.dataset.pin=p;b.onclick=()=>selectPin(p);pins.appendChild(b)})
+let selected=null, count=0;
+function selectPin(p){
+ selected=p;
+ document.getElementById('pinInfo').innerHTML=`Broche sélectionnée : <b>${p}</b><br>Choisis maintenant un point de connexion.`;
+ if(p==='5V') document.getElementById('status').innerHTML='<b>Bonne piste !</b><br>Le 5 V fournit l’alimentation. Pour une LED, il faut aussi une résistance et un chemin de retour vers GND.';
+}
+const labels={LED:'🔴 LED',RES:'〰️ 220 Ω',HC:'📡 HC-SR04',SERVO:'⚙️ Servo SG90',BUZZ:'🔊 Buzzer',BUTTON:'🔘 Bouton',POT:'🎛️ Potentiomètre 10K',LCD:'📟 LCD 1602',RC522:'📶 RC522 RFID'};
+function addPart(type){
+ count++; let e=document.createElement('div'); e.className='comp'; e.textContent=labels[type]; e.style.left=(35+(count%5)*125)+'px'; e.style.top=(75+Math.floor(count/5)*65)+'px'; e.draggable=true; board.appendChild(e); makeDrag(e);
+}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addPart(b.dataset.add));
+function makeDrag(el){
+ el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','drag')});
+}
+board.addEventListener('dragover',e=>e.preventDefault());
+let dragged=null, ox=0,oy=0;
+board.querySelectorAll('.comp').forEach(el=>{
+ el.addEventListener('mousedown',e=>{dragged=el;ox=e.offsetX;oy=e.offsetY});
+});
+board.addEventListener('mousemove',e=>{if(!dragged)return;let r=board.getBoundingClientRect();dragged.style.left=(e.clientX-r.left-ox)+'px';dragged.style.top=(e.clientY-r.top-oy)+'px'});
+window.addEventListener('mouseup',()=>dragged=null);
+document.getElementById('clear').onclick=()=>document.querySelectorAll('.board .comp').forEach((e,i)=>{if(!['led','res','sensor','buzzer','servo'].includes([...e.classList].find(x=>['led','res','sensor','buzzer','servo'].includes(x))))e.remove()});
+document.getElementById('reset').onclick=()=>location.reload();
+document.getElementById('help').onclick=()=>alert('1. Ajoute des composants.\\n2. Déplace-les sur la breadboard.\\n3. Clique sur une broche de l’Uno pour l’étudier.\\n\\nLa prochaine version pourra permettre de tirer de vrais fils et de vérifier automatiquement les montages.');
+</script>
+</body>
+</html>
